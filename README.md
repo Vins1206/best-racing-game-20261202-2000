@@ -10,8 +10,8 @@ An original top-down circuit racer for the [make.fun best racing game bounty](ht
 
 You are **Vins** in the ember-red #12, racing **Mira** (#7, blue), **Kobo** (#33, yellow) and **Sable** (#5, purple) over 3 laps of a circuit you can read in one screenshot: a long bottom straight, a tight right-hand hairpin, an S through the top, and a wide left-hand bowl back to the chequered line.
 
-- **Corners reward braking early:** the hairpin punishes anyone who arrives at full speed, the S-curves reward a drift, the bowl rewards holding your line. Each rival brakes differently and holds a different line, so the field stays close for a whole race.
-- **Feel you can see:** a handbrake drift throws the tail out and leaves skid marks and tyre smoke, grass slows you and kicks up dust, a wall rub throws sparks and costs speed, and the three-light countdown is a real start.
+- **Corners reward braking early:** the hairpin punishes anyone who arrives at full speed, the S-curves reward a drift, the bowl rewards holding your line. Each rival brakes differently and holds a different line, and the rivals brake late now, so the field stays close for a whole race.
+- **Feel you can see:** a handbrake drift throws the tail out and leaves skid marks and tyre smoke, and a drift held well pays back with a burst of speed on exit; at full speed the air streaks past in speed lines, grass slows you and kicks up dust, a wall rub throws sparks and costs speed, and the three-light countdown is a real start.
 - **A finish line that means something:** laps only count after all three checkpoints, positions are live from total progress, and the results board shows every driver's best lap.
 - **Original everything:** the track shape, the drivers, the art drawn in code and the sounds synthesized with WebAudio — no commercial game copied.
 

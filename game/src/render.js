@@ -2,7 +2,7 @@
 // state. The 1280x720 circuit is painted whole, so one screenshot shows
 // the track, the cars, the lap counter, the speed and the finish line.
 
-import { FIELD, RACE, TRACK } from './config.js';
+import { CAR, FIELD, RACE, TRACK } from './config.js';
 import { PHASE_COUNTDOWN, PHASE_FINISHED, PHASE_PAUSED, PHASE_RACE, PHASE_TITLE } from './world.js';
 
 const GRASS_A = '#3f8f3a';
@@ -333,7 +333,7 @@ export function createRenderer(canvas, track, scenery) {
     ctx.fillStyle = '#cfd6de';
     ctx.font = 'bold 15px system-ui, sans-serif';
     ctx.fillText('km/h', 1250, 664);
-    const ratio = Math.min(1, Math.abs(player.speed) / 430);
+    const ratio = Math.min(1, Math.abs(player.speed) / CAR.maxSpeed);
     ctx.fillStyle = 'rgba(255,255,255,0.2)';
     roundRect(ctx, 1068, 682, 182, 10, 5);
     ctx.fill();
@@ -368,6 +368,36 @@ export function createRenderer(canvas, track, scenery) {
       ctx.lineWidth = 6;
       ctx.strokeText(world.message, 640, 330);
       ctx.fillText(world.message, 640, 330);
+    }
+  }
+
+  // Speed lines: at full speed the air itself streaks past the car, so
+  // the speed reads on screen without a sound. Deterministic per frame
+  // bucket, so a staged screenshot is stable.
+  function drawSpeedLines(world) {
+    const player = world.playerCar();
+    const speed = Math.abs(player.speed);
+    if (speed < 330) return;
+    if (world.phase !== PHASE_RACE && world.phase !== PHASE_COUNTDOWN) return;
+    const strength = Math.min(1, (speed - 330) / 140);
+    const bucket = Math.floor(world.raceMs / 80);
+    ctx.strokeStyle = `rgba(255,255,255,${0.35 * strength})`;
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 14; i += 1) {
+      const s1 = Math.sin(i * 127.1 + bucket * 311.7) * 43758.5453;
+      const r1 = s1 - Math.floor(s1);
+      const s2 = Math.sin(i * 269.5 + bucket * 157.3) * 28001.8384;
+      const r2 = s2 - Math.floor(s2);
+      const angle = player.angle + (r1 - 0.5) * 1.1;
+      const dist = 55 + r2 * 110;
+      const len = 14 + strength * 26;
+      const x = player.x + Math.cos(angle) * dist;
+      const y = player.y + Math.sin(angle) * dist;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(player.angle) * len, y + Math.sin(player.angle) * len);
+      ctx.stroke();
     }
   }
 
@@ -474,6 +504,7 @@ export function createRenderer(canvas, track, scenery) {
     const cars = [...world.cars].sort((a, b) => a.y - b.y);
     for (const car of cars) drawCar(car);
     drawParticles(world.particles);
+    drawSpeedLines(world);
     if (screen === PHASE_TITLE) {
       drawTitle(world, bestLapMs, wins);
       drawHud(world, bestLapMs);

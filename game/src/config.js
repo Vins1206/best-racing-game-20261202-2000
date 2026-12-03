@@ -33,10 +33,10 @@ export const CAR = {
   length: 34,
   width: 18,
   // px/s^2
-  accel: 300,
+  accel: 330,
   brake: 480,
   reverseAccel: 180,
-  maxSpeed: 430,
+  maxSpeed: 470,
   maxReverse: 120,
   // Steering: radians per second at full lock, scaled by speed in car.js.
   steerRate: 2.9,
@@ -48,6 +48,10 @@ export const CAR = {
   // Handbrake: extra yaw and slide while held.
   driftYaw: 1.35,
   driftGrip: 2.4,
+  // Drift exit: throwing the car sideways and holding it pays back with a
+  // burst of speed as the slide catches - the reward for drifting well.
+  driftBoost: 70,
+  boostDecay: 90,
 };
 
 // The four drivers. The player is always Vins in the ember-red car; the

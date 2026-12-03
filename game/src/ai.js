@@ -31,16 +31,18 @@ export function createAi(driver, track) {
     car.steer = Math.max(-1, Math.min(1, diff * 2.4));
 
     // Brake for the corner ahead: the tighter it is, the slower the entry.
+    // The rivals brake later than they used to - they carry real speed
+    // through the corners now, so the fight lasts the whole race.
     const curve = track.curvatureAhead(car.trackIndex, 90 + Math.abs(car.speed) * 0.5);
-    let targetSpeed = CAR.maxSpeed * (0.60 + 0.30 * skill);
-    if (curve > 0.004) targetSpeed = Math.min(targetSpeed, 250);
-    if (curve > 0.008) targetSpeed = Math.min(targetSpeed, 185);
-    if (curve > 0.013) targetSpeed = Math.min(targetSpeed, 135);
+    let targetSpeed = CAR.maxSpeed * (0.66 + 0.32 * skill);
+    if (curve > 0.004) targetSpeed = Math.min(targetSpeed, 285);
+    if (curve > 0.008) targetSpeed = Math.min(targetSpeed, 220);
+    if (curve > 0.013) targetSpeed = Math.min(targetSpeed, 170);
     // Rubber band: a rival a long way behind the player finds a little
     // extra pace; one a long way ahead lifts slightly. The field stays close.
     const gap = playerProgress - car.totalProgress;
-    if (gap > 500) targetSpeed *= 1.06;
-    else if (gap < -500) targetSpeed *= 0.96;
+    if (gap > 500) targetSpeed *= 1.03;
+    else if (gap < -500) targetSpeed *= 0.98;
 
     if (car.speed < targetSpeed) {
       car.throttle = 1;

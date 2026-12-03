@@ -13,6 +13,7 @@ export function createCar(driver, track, start) {
     angle: start.angle,
     speed: 0,
     slide: 0,
+    boost: 0,
     steer: 0,
     throttle: 0,
     brake: 0,
@@ -36,6 +37,7 @@ export function createCar(driver, track, start) {
   };
 
   function step(dt, track) {
+    const wasDrifting = car.drifting;
     const onGrass = car.offTrack;
     // Steering bites harder at low speed, less at full speed; the handbrake
     // adds yaw so a fast car can be thrown sideways into a corner.
@@ -53,7 +55,9 @@ export function createCar(driver, track, start) {
     }
     car.speed -= car.speed * (CAR.drag / CAR.maxSpeed) * dt;
     if (onGrass) car.speed -= Math.sign(car.speed) * CAR.offTrackDrag * dt;
-    if (car.speed > CAR.maxSpeed) car.speed = CAR.maxSpeed;
+    // The boost lets the car run past its top speed while it lasts.
+    const topSpeed = CAR.maxSpeed + car.boost;
+    if (car.speed > topSpeed) car.speed = topSpeed;
     if (car.speed < -CAR.maxReverse) car.speed = -CAR.maxReverse;
     if (Math.abs(car.speed) < 4 && car.throttle === 0 && car.brake === 0) car.speed = 0;
 
@@ -68,6 +72,11 @@ export function createCar(driver, track, start) {
     car.slide -= car.slide * Math.min(1, grip * dt);
     if (Math.abs(car.slide) > 240) car.slide = 240 * Math.sign(car.slide);
     car.drifting = Math.abs(car.slide) > 55 && Math.abs(car.speed) > 140;
+    // Drift exit: the slide catching pays back as a burst of speed.
+    if (wasDrifting && !car.drifting && Math.abs(car.speed) > 180) {
+      car.boost = CAR.driftBoost;
+    }
+    car.boost = Math.max(0, car.boost - CAR.boostDecay * dt);
 
     const forwardX = Math.cos(car.angle);
     const forwardY = Math.sin(car.angle);
@@ -108,6 +117,7 @@ export function createCar(driver, track, start) {
     car.lastIndex = index;
     car.speed = 0;
     car.slide = 0;
+    car.boost = 0;
   }
 
   return { car, step, place };
